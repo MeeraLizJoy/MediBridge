@@ -1,116 +1,153 @@
-# Requirements Document
+# Requirements Document: Medimozhi AI
 
 ## Introduction
 
-MediBridge-Bharat is an AI-powered healthcare accessibility tool designed specifically for rural India. The system enables healthcare workers and patients to scan medical reports using OCR technology, receive AI-powered analysis and summarization, and access information through voice-based output in Indian vernacular languages. This tool addresses the critical gap in healthcare accessibility in rural areas where literacy rates may be lower and technical expertise is limited.
+Medimozhi AI is a visual-first medical assistant designed to help rural populations in Bharat understand their medical reports. The system maps spoken vernacular summaries directly onto scanned medical reports using visual bounding boxes, combining visual-text grounding with vernacular audio to bridge the gap between medical documentation and patient comprehension.
 
 ## Glossary
 
-- **MediBridge_System**: The complete AI-powered healthcare tool including OCR, analysis, and voice output components
-- **OCR_Engine**: The optical character recognition component that extracts text from medical report images
-- **AI_Analyzer**: The artificial intelligence component that processes and summarizes medical information
-- **Voice_Synthesizer**: The text-to-speech component that converts summaries to audio in vernacular languages
-- **Medical_Report**: Any healthcare document containing patient information, test results, prescriptions, or diagnostic information
-- **Vernacular_Language**: Indian regional languages including Hindi, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, and Odia
-- **Healthcare_Worker**: Medical professionals, ASHA workers, ANMs, or trained community health volunteers
-- **Rural_User**: Patients or family members in rural areas who may have limited literacy or technical skills
-- **Summary**: A simplified, easy-to-understand explanation of medical information extracted from reports
+- **System**: The Medimozhi AI application
+- **Medical_Report**: A scanned or digital document containing medical test results, diagnoses, or prescriptions
+- **Bounding_Box**: A rectangular visual overlay that highlights a specific region on a medical report
+- **Vernacular_Audio**: Spoken explanations in local Indian languages (Hindi, Tamil, Telugu, Bengali, etc.)
+- **Visual_Text_Grounding**: The process of mapping spoken explanations to specific spatial regions on a document
+- **OCR_Engine**: EasyOCR component that extracts text and spatial coordinates from medical reports
+- **AI_Engine**: Amazon Bedrock (Claude 3 Haiku) component that generates medical explanations
+- **User**: A person in rural Bharat seeking to understand their medical report
+- **Text_Region**: A specific area on a medical report containing text with known spatial coordinates
+- **Audio_Segment**: A portion of vernacular audio explanation linked to a specific text region
+- **Medical_Term**: Technical medical vocabulary that requires simplification for lay understanding
 
 ## Requirements
 
-### Requirement 1: OCR Medical Report Processing
+### Requirement 1: Medical Report Processing
 
-**User Story:** As a healthcare worker, I want to scan medical reports using my mobile device, so that I can digitize patient information without manual typing.
-
-#### Acceptance Criteria
-
-1. WHEN a user captures an image of a medical report, THE OCR_Engine SHALL extract text content with at least 90% accuracy for printed text
-2. WHEN the image quality is poor or blurry, THE OCR_Engine SHALL provide feedback requesting a clearer image
-3. WHEN multiple pages are scanned, THE MediBridge_System SHALL combine them into a single medical record
-4. WHEN handwritten text is detected, THE OCR_Engine SHALL attempt extraction and flag uncertain content for review
-5. THE OCR_Engine SHALL support common medical report formats including lab reports, prescription slips, and diagnostic reports
-
-### Requirement 2: AI-Powered Medical Analysis
-
-**User Story:** As a rural user, I want the system to analyze medical reports and create simple summaries, so that I can understand complex medical information.
+**User Story:** As a user, I want to upload my medical report, so that the system can analyze and explain it to me.
 
 #### Acceptance Criteria
 
-1. WHEN medical text is processed, THE AI_Analyzer SHALL identify key medical information including diagnoses, medications, and test results
-2. WHEN creating summaries, THE AI_Analyzer SHALL use simple, non-technical language appropriate for rural users
-3. WHEN critical or urgent findings are detected, THE AI_Analyzer SHALL highlight them prominently in the summary
-4. WHEN medication information is present, THE AI_Analyzer SHALL extract dosage, frequency, and duration details
-5. THE AI_Analyzer SHALL maintain medical accuracy while simplifying complex terminology
-6. WHEN summarizing, THE AI_Analyzer SHALL include a mandatory disclaimer that the output is AI-generated and must be verified by a doctor.
+1. WHEN a user uploads a medical report image, THE System SHALL accept common image formats (JPEG, PNG, PDF)
+2. WHEN a medical report is uploaded, THE OCR_Engine SHALL extract all visible text with spatial coordinates
+3. WHEN text extraction is complete, THE System SHALL preserve the original document layout and structure
+4. IF a medical report is unreadable or corrupted, THEN THE System SHALL return an error message indicating the issue
+5. WHEN processing a multi-page report, THE System SHALL process each page sequentially and maintain page order
 
-### Requirement 3: Vernacular Language Voice Output
+### Requirement 2: Visual-Text Grounding
 
-**User Story:** As a rural patient, I want to hear medical summaries in my native language, so that I can understand my health information without reading complex text.
-
-#### Acceptance Criteria
-
-1. WHEN a summary is generated, THE Voice_Synthesizer SHALL convert it to natural-sounding speech in the selected vernacular language
-2. WHEN users select their preferred language, THE MediBridge_System SHALL support Hindi, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, and Odia
-3. WHEN playing audio, THE Voice_Synthesizer SHALL use clear pronunciation suitable for medical terminology
-4. WHEN audio playback is requested, THE MediBridge_System SHALL provide playback controls including pause, replay, and speed adjustment
-5. THE Voice_Synthesizer SHALL maintain consistent voice quality across all supported languages
-
-### Requirement 4: User Interface for Non-Technical Users
-
-**User Story:** As a rural user with limited technical skills, I want a simple and intuitive interface, so that I can use the tool without extensive training.
+**User Story:** As a user, I want to see which parts of my report are being explained, so that I can follow along visually.
 
 #### Acceptance Criteria
 
-1. WHEN the application starts, THE MediBridge_System SHALL display a simple home screen with large, clearly labeled buttons
-2. WHEN users need to scan documents, THE MediBridge_System SHALL provide visual guides and instructions
-3. WHEN errors occur, THE MediBridge_System SHALL display messages in the user's selected language with clear next steps
-4. WHEN users interact with the interface, THE MediBridge_System SHALL provide audio feedback and confirmation
-5. THE MediBridge_System SHALL support both touch and voice navigation for accessibility
+1. WHEN the AI_Engine generates an explanation for a Medical_Term, THE System SHALL create a Bounding_Box around the corresponding Text_Region
+2. WHEN multiple Medical_Terms are explained, THE System SHALL display distinct Bounding_Boxes for each term without overlap
+3. WHEN a user taps or clicks on a Bounding_Box, THE System SHALL play the corresponding Audio_Segment
+4. WHEN an Audio_Segment is playing, THE System SHALL highlight the associated Bounding_Box with a distinct visual indicator
+5. THE System SHALL map each Audio_Segment to its corresponding Text_Region with spatial accuracy within 10 pixels
 
-### Requirement 5: Data Privacy and Security
+### Requirement 3: Vernacular Audio Generation
 
-**User Story:** As a healthcare worker, I want patient data to be secure and private, so that I can maintain confidentiality and comply with healthcare regulations.
-
-#### Acceptance Criteria
-
-1. WHEN medical data is processed, THE MediBridge_System SHALL encrypt all patient information during transmission and storage
-2. WHEN users complete their session, THE MediBridge_System SHALL provide options to delete processed data from the device
-3. WHEN storing data locally, THE MediBridge_System SHALL use secure storage mechanisms with user authentication
-4. WHEN sharing summaries, THE MediBridge_System SHALL remove or anonymize personally identifiable information unless explicitly authorized
-5. THE MediBridge_System SHALL comply with applicable healthcare data protection regulations
-
-### Requirement 6: Offline Functionality
-
-**User Story:** As a healthcare worker in areas with poor connectivity, I want core features to work offline, so that I can serve patients regardless of internet availability.
+**User Story:** As a user, I want to hear explanations in my local language, so that I can understand my medical report without language barriers.
 
 #### Acceptance Criteria
 
-1. WHEN internet connectivity is unavailable, THE OCR_Engine SHALL continue to process medical reports using local processing
-2. WHEN offline, THE AI_Analyzer SHALL provide basic summarization using locally stored models
-3. WHEN connectivity is restored, THE MediBridge_System SHALL sync processed data and update language models
-4. WHEN operating offline, THE Voice_Synthesizer SHALL use locally stored voice models for all supported languages
-5. THE MediBridge_System SHALL clearly indicate offline mode status to users
+1. WHEN a user selects their preferred language, THE System SHALL generate audio explanations in that vernacular language
+2. THE System SHALL support at least five major Indian languages (Hindi, Tamil, Telugu, Bengali, Marathi)
+3. WHEN explaining a Medical_Term, THE AI_Engine SHALL simplify technical vocabulary into lay terms appropriate for the target language
+4. WHEN generating audio, THE System SHALL use natural speech patterns appropriate for the selected vernacular language
+5. THE System SHALL complete audio generation for a standard single-page report within 30 seconds
 
-### Requirement 7: Quality Assurance and Validation
+### Requirement 4: Medical Content Understanding
 
-**User Story:** As a healthcare worker, I want to verify the accuracy of OCR and AI analysis, so that I can ensure patient safety and correct information.
-
-#### Acceptance Criteria
-
-1. WHEN OCR processing is complete, THE MediBridge_System SHALL display extracted text alongside the original image for verification
-2. WHEN AI analysis generates summaries, THE MediBridge_System SHALL provide confidence scores for key medical findings
-3. WHEN users identify errors, THE MediBridge_System SHALL allow manual corrections and learn from feedback
-4. WHEN critical medical values are detected, THE MediBridge_System SHALL require explicit confirmation before proceeding
-5. THE MediBridge_System SHALL maintain audit logs of all processing activities for quality review
-
-### Requirement 8: Multi-Modal Input Support
-
-**User Story:** As a user with varying technical comfort levels, I want multiple ways to interact with the system, so that I can use the method that works best for me.
+**User Story:** As a user, I want accurate explanations of my medical results, so that I can understand my health condition.
 
 #### Acceptance Criteria
 
-1. WHEN capturing medical reports, THE MediBridge_System SHALL support both camera capture and gallery image selection
-2. WHEN navigating the interface, THE MediBridge_System SHALL respond to both touch gestures and voice commands
-3. WHEN providing input, THE MediBridge_System SHALL accept voice instructions in the user's selected vernacular language
-4. WHEN users have accessibility needs, THE MediBridge_System SHALL provide alternative input methods including voice-only operation
-5. THE MediBridge_System SHALL provide consistent functionality across all input modalities
+1. WHEN the AI_Engine analyzes a Medical_Report, THE System SHALL identify key medical findings, test results, and diagnoses
+2. WHEN explaining test results, THE System SHALL indicate whether values are normal, high, or low
+3. WHEN a Medical_Term has multiple meanings, THE AI_Engine SHALL use context from the report to determine the correct interpretation
+4. THE System SHALL prioritize explaining critical or abnormal findings before routine information
+5. WHEN generating explanations, THE AI_Engine SHALL avoid medical jargon and use simple, accessible language
+
+### Requirement 5: Interactive Visual Navigation
+
+**User Story:** As a user, I want to navigate through different sections of my report, so that I can focus on specific areas of interest.
+
+#### Acceptance Criteria
+
+1. WHEN a Medical_Report is displayed, THE System SHALL show all Bounding_Boxes simultaneously as a visual overview
+2. WHEN a user selects a Bounding_Box, THE System SHALL zoom to that Text_Region and play the associated Audio_Segment
+3. WHEN audio playback completes, THE System SHALL automatically advance to the next Bounding_Box in logical reading order
+4. THE System SHALL provide navigation controls to move forward, backward, or replay any Audio_Segment
+5. WHEN a user pauses playback, THE System SHALL maintain the current position and resume from that point when playback restarts
+
+### Requirement 6: Amazon Bedrock Integration
+
+**User Story:** As a system administrator, I want to use Amazon Bedrock for AI processing, so that we have reliable and scalable medical explanation generation.
+
+#### Acceptance Criteria
+
+1. THE System SHALL use Amazon Bedrock with Claude 3 Haiku model for all AI-powered explanation generation
+2. WHEN the AI_Engine processes a Medical_Report, THE System SHALL send extracted text and context to Amazon Bedrock API
+3. WHEN Amazon Bedrock returns a response, THE System SHALL parse the explanation and map it to corresponding Text_Regions
+4. IF the Amazon Bedrock API is unavailable, THEN THE System SHALL queue the request and retry with exponential backoff
+5. THE System SHALL handle Amazon Bedrock API rate limits gracefully without data loss
+
+### Requirement 7: EasyOCR Integration
+
+**User Story:** As a system administrator, I want to use EasyOCR for text extraction, so that we can accurately capture text and spatial coordinates from medical reports.
+
+#### Acceptance Criteria
+
+1. THE OCR_Engine SHALL use EasyOCR for all text extraction operations
+2. WHEN EasyOCR processes a Medical_Report, THE System SHALL capture text content, bounding box coordinates, and confidence scores
+3. WHEN OCR confidence is below 70%, THE System SHALL flag the Text_Region as potentially inaccurate
+4. THE OCR_Engine SHALL support recognition of English and major Indian language scripts (Devanagari, Tamil, Telugu, Bengali)
+5. WHEN processing a report, THE OCR_Engine SHALL complete text extraction within 15 seconds for a standard single-page document
+
+### Requirement 8: Data Privacy and Security
+
+**User Story:** As a user, I want my medical information to be kept private and secure, so that my health data is protected.
+
+#### Acceptance Criteria
+
+1. WHEN a user uploads a Medical_Report, THE System SHALL encrypt the data in transit using TLS 1.3
+2. THE System SHALL not store Medical_Reports permanently after processing is complete
+3. WHEN processing is complete, THE System SHALL delete all uploaded medical images within 24 hours
+4. THE System SHALL not share user medical data with third parties without explicit consent
+5. WHEN accessing Amazon Bedrock, THE System SHALL use secure API credentials and follow AWS security best practices
+
+### Requirement 9: Offline Capability and Rural Accessibility
+
+**User Story:** As a user in a rural area with limited connectivity, I want to use the system with minimal internet requirements, so that I can access medical explanations despite connectivity challenges.
+
+#### Acceptance Criteria
+
+1. WHERE offline mode is enabled, THE System SHALL allow users to view previously processed reports and play cached audio
+2. WHEN internet connectivity is restored, THE System SHALL synchronize any pending processing requests
+3. THE System SHALL provide a lightweight mobile interface optimized for low-bandwidth connections
+4. WHEN downloading audio explanations, THE System SHALL compress audio files to minimize data usage
+5. THE System SHALL indicate current connectivity status and available offline features to the user
+
+### Requirement 10: Error Handling and User Feedback
+
+**User Story:** As a user, I want clear feedback when something goes wrong, so that I understand what happened and what to do next.
+
+#### Acceptance Criteria
+
+1. WHEN an error occurs during report processing, THE System SHALL display a user-friendly error message in the selected vernacular language
+2. IF OCR extraction fails, THEN THE System SHALL suggest image quality improvements (better lighting, focus, resolution)
+3. WHEN the AI_Engine cannot interpret a Medical_Term, THE System SHALL indicate which terms could not be explained
+4. THE System SHALL provide a progress indicator during report processing showing current step and estimated time remaining
+5. WHEN processing completes successfully, THE System SHALL notify the user and display the annotated report with all Bounding_Boxes
+
+### Requirement 11: Medical Safety and Responsibility
+
+**User Story:** As a user, I want to understand that this is an informational tool, so that I make appropriate medical decisions with qualified healthcare professionals.
+
+#### Acceptance Criteria
+
+1. WHEN a user first launches the application, THE System SHALL display a mandatory disclaimer stating: "This is an AI-generated summary for information only. Please consult a qualified doctor for medical decisions."
+2. WHEN a user begins processing a Medical_Report, THE System SHALL play an audio disclaimer in the selected vernacular language with the same message
+3. THE System SHALL require user acknowledgment of the disclaimer before proceeding with report analysis
+4. THE System SHALL NOT provide medical diagnoses, treatment recommendations, or prescriptive medical advice
+5. WHEN generating explanations, THE AI_Engine SHALL focus exclusively on simplifying and explaining existing report findings without adding clinical interpretations or recommendations
